@@ -11,7 +11,9 @@ This page will show you how to set up Visual Studio workspace in order not only 
    With the following extensions:
    1. Microsoft CRM SDK Templates: To use the Deployment Package template. [Link]()
    2. Open Command Line: To run executable files/scripts in VS context menu. [Link](https://marketplace.visualstudio.com/items?itemName=MadsKristensen.OpenCommandLine)
-3. A Git repository for your source control. And clone the repo to your local machine. The repo local folder will serve as the `root` folder in the Folder Structure section below.
+3. [Visual Studio Code](https://code.visualstudio.com/Download)
+4. [NodeJs])(https://nodejs.org/en/download/)
+5. A Git repository for your source control. And clone the repo to your local machine. The repo local folder will serve as the `root` folder in the Folder Structure section below.
 
 # Setup Visual Studio Workspace
 
@@ -78,8 +80,8 @@ We need to export the solution zip file and extract the zip file to the Solution
    <img src="https://user-images.githubusercontent.com/8686497/183309282-b16b34de-d971-4624-bd2b-8deab214906d.png" width="300">
 
 3. Right-click the `VUS.Course.SolutionPackage` > Manage Nuget Packages...
-4. In Nuget Package Manager, click the Browse tab, and search for `spkl`
-5. Install `spkl` package
+4. In Nuget Package Manager, click the Browse tab and search for `spkl`
+5. Install the `spkl` package
 
    <img src="https://user-images.githubusercontent.com/8686497/183309349-03c2bf39-7434-4621-a840-a4ce1e2517db.png" width="500">
 
@@ -95,8 +97,104 @@ We need to export the solution zip file and extract the zip file to the Solution
 
 8. In solution explorer, right-click the `App_Code` folder > Delete.
 
-9. Do the same to the `bin`, ignore the `bin` folder and delete it.
+9. Ignore the `bin` folder.
 
+10. Ignore the `spkl` folder. Because there will be log files created in this folder.
 
+11. In the `spkl` folder we want to keep `pack+import.bat` and `unpack.bat`, select both file, right-click > Git > Add ignored file to source control. Then we can delete the rest.
+   - `unpack.bat` will help us download the solution zip file and extract it into our local folder.
+   - `pack+import.bat` will help us to pack everything back into a zip file and import it to our environment.
+   - Sometimes we just want a zip file without importing it to our environment, we'll create another bat file in the next step for this.
 
+12. Copy/paste the `pack+import.bat` in the `spkl` folder and rename it to `pack.bat`.
 
+13. Open the `pack.bat`, update line 12 to `"%spkl_path%" pack "%cd%\.." %*`
+
+14. Right-click `pack.bat` > Git > Add ignored file to source control
+
+15. Next we will config the spkl tools to work with our solution. See [spkl.json](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/spkl.json)
+   - Please note the `map` section is where we configure what files spkl should look for in our local folder to match the file in Power Apps solution when we run `pack.bat` to pack the solution into a zip file.
+
+16. Now we can download and extract our Power Apps solution to our folder by right-clicking `unpack.bat` > Execute File
+
+## Setup Plugin Project
+
+1. In Solution Explorer, right-click the solution node > Add > New Project
+
+2. Search for "Class Library (.Net Framework)", select it and click Next
+
+3. Enter project name `VUS.Course.Plugins`, location can be default under `CourseManagement`, make sure we are using `.Net Framework 4.6.2`
+
+   <img src="https://user-images.githubusercontent.com/8686497/183443034-e026ba39-312d-4163-a70e-aa5fa8fde4f6.png" width="500">
+
+4. Install the below Nuget packages:
+   - Microsoft.CrmSdk.CoreAssemblies
+   - spkl and update the CoreTools package
+
+5. Ignore the `bin` folder
+
+6. Ignore the `spkl` folder
+
+7. In `spkl` folder, select `deploy-plugins.bat`, `instrument-plugin-code.bat`, right-click > Git > Add ignored file to source control. And delete the rest.
+   - `deploy-plugins.bat` will deploy all plugins in the project to our environment.
+   - `instrument-plugin-code.bat` will decorate existing plugins in the project with configuration from Dataverse.
+
+8. In Solution Explorer, right-click `VUS.Course.Plugins` > Properties > Signing
+
+9. Check "Sign the assembly" > Click the dropdown > New... > Give it a name > uncheck Project my key file with a password > OK
+
+10. Build the project
+
+11. Update `spkl.json`. See [spkl.json](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.Plugins/spkl.json)
+
+## Setup Shared project
+
+1. In Solution Explorer, right-click the solution node > Add > New Project
+
+2. Search for "Shared project", select it and click Next
+
+3. Enter project name `VUS.Course.Shared` > Create
+
+4. Right-click `VUS.Course.Plugins` > Add > Reference
+
+5. In the Reference Manager, select VUS.Course.Shared > OK
+
+### Generate Early Bound classes
+
+1. Open Xrmtoolbox, install and open Early Bound Generator
+2. Connect to your environment
+3. Configure any entities, option sets, actions we want to generate in the properties panel
+   - Make sure we store generated files under the `VUS.Course.Shared` folder
+   - See [EarlyboundGenerator.Settings.xml](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.Shared/EarlyboundGenerator.Settings.xml)
+4. Save the configuration XML file under the `VUS.Course.Shared` folder
+
+## Setup Web Resource Workspace
+
+1. In File Explorer, under `root\Development\Backend\CourseManagement`, create a new folder named `VUS.Course.WebResources`
+
+2. In VS solution explorer, right the solution node > Add Existing Website... > Select the `VUS.Course.WebResources` folder
+
+3. Install `spkl` Nuget package and update the CoreTools package
+
+4. Ignore `App_Code`, `bin`, `spkl` folders
+
+5. Delete `App_Code`
+
+6. In `spkl` folder, select `deploy-webresourcse.bat` and `download-webresources.bat`, right-click > Git > Add ignored file to source control. Then delete the other files.
+
+7. Configure spkl. see [spkl.json](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/spkl.json)
+
+### Setup Typescript
+
+1. Open Visual Studio Code
+2. Open folder `VUS.Course.WebResources`
+3. Open Terminal using menu Terminal > New Terminal or `` Ctrl+` ``
+4. Enter command
+
+   ```
+   npm init -y
+   ```
+   This will create `package.json` file with default values
+
+5. 
+## Setup Deployment Package
