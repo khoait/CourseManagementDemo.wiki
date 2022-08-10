@@ -188,18 +188,19 @@ We need to export the solution zip file and extract the zip file to the Solution
 
 1. Open Visual Studio Code
 2. Open folder `VUS.Course.WebResources`
-3. Open Terminal using menu Terminal > New Terminal or `` Ctrl+` ``
-4. Enter command:
+3. Create a new folder `src`
+4. Open Terminal using menu Terminal > New Terminal or `` Ctrl+` ``
+5. Enter command:
 
    ```
    npm init -y
    ```
    This will create `package.json` file with default values. `package.json` is used to describe our Typescript package and store all dependent package names.
 
-5. Enter below commands:
+6. Enter the below commands:
 
    ```
-   npm install typescript save-dev
+   npm install typescript @types/xrm save-dev
    npx tsc -init
    ```
    This will download Typescript into our project locally with `save-dev` parameter. Typescript can be installed globally, however, install it locally in our project can be more beneficial because all team members will be able to use a specific version consistently.
@@ -229,5 +230,78 @@ Prettier is a code formatter which helps to style your code consistently.
      }
    }
    ```
+   This will make sure our code is formatted whenever we hit Save.
+
+### Install Webpack
+
+1. In Terminal, run the below command:
+   
+   ```
+   npm install webpack webpack-cli webpack-merge ts-loader --save-dev
+   ```
+2. Configure Webpack by creating the following files in the project folder:
+   - [webpack.common.js](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/webpack.common.js)
+   - [webpack.dev.js](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/webpack.dev.js)
+   - [webpack.prod.js](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/webpack.prod.js)
+
+3. Open `package.json`, update the `scripts` section with below:
+   
+   ```
+   "scripts": {
+     "build": "webpack --config webpack.dev.js",
+     "start": "webpack --config webpack.dev.js --watch",
+     "dist": "webpack --config webpack.prod.js"
+   }
+   ```
+
+### Install `dataverse-ify`
+
+1. In Terminal, run the below command:
+
+   ```
+   npm install dataverse-ify --save
+   ```
+   `dataverse-ify` is used to generate early bound types and work with Web API.
+
+2. To connect to your environment, run the below command:
+
+   ```
+   npx dataverse-auth myorg.crm.dynamics.com
+   ```
+
+3. To generate early bound types, run:
+   
+   ```
+   npx dataverse-gen init
+   ```
+   This will provide a wizard help you select which tables, choices, functions, actions you want to generate. All configuration will be saved to a file `.dataverse-gen.json`. And generated types will be created under `/src/dataverse-gen`
+
+4. To quickly run generation without typing the above command, in `package.json`, add below script to the `scripts` section:
+   ```
+   "regen": "npx dataverse-gen"
+   ```
+
+### Unit test using Jest
+1. In Terminal, run the below command to install Jest:
+   
+   ```
+   npm install jest jest-environment-node jest-junit ts-jest xrm-mock @types/jest --save-dev
+   ```
+2. To configure Jest, add `jest.config.js` to the project folder. See [jest.config.js](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/jest.config.js)
+
+3. To configure VS Code debugger, add `launch.json` to `.vscode` folder. See [launch.json]()
+
+4. Install Jest VS Code extension: [Jest extension](https://marketplace.visualstudio.com/items?itemName=Orta.vscode-jest)
+
+5. Turn off Jest Auto Run, in Settings > Workspace > Jest: Auto Run > Edit in settings.json, add:
+   ```
+   "jest.autoRun": "off"
+   ```
+
+## Setup PCF project
+
+1. In File Explorer, under `root\Development\Backend\CourseManagement`, create a new folder named `VUS.Course.PCF`
+
+2. In VS solution explorer, right the solution node > Add Existing Website... > Select the `VUS.Course.PCF` folder
 
 ## Setup Deployment Package
