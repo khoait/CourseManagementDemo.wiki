@@ -12,7 +12,7 @@ This page will show you how to set up Visual Studio workspace in order not only 
    1. Microsoft CRM SDK Templates: To use the Deployment Package template. [Link]()
    2. Open Command Line: To run executable files/scripts in VS context menu. [Link](https://marketplace.visualstudio.com/items?itemName=MadsKristensen.OpenCommandLine)
 3. [Visual Studio Code](https://code.visualstudio.com/Download)
-4. [NodeJs])(https://nodejs.org/en/download/)
+4. [NodeJs](https://nodejs.org/en/download/)
 5. A Git repository for your source control. And clone the repo to your local machine. The repo local folder will serve as the `root` folder in the Folder Structure section below.
 
 # Setup Visual Studio Workspace
@@ -189,12 +189,45 @@ We need to export the solution zip file and extract the zip file to the Solution
 1. Open Visual Studio Code
 2. Open folder `VUS.Course.WebResources`
 3. Open Terminal using menu Terminal > New Terminal or `` Ctrl+` ``
-4. Enter command
+4. Enter command:
 
    ```
    npm init -y
    ```
-   This will create `package.json` file with default values
+   This will create `package.json` file with default values. `package.json` is used to describe our Typescript package and store all dependent package names.
 
-5. 
+5. Enter below commands:
+
+   ```
+   npm install typescript save-dev
+   npx tsc -init
+   ```
+   This will download Typescript into our project locally with `save-dev` parameter. Typescript can be installed globally, however, install it locally in our project can be more beneficial because all team members will be able to use a specific version consistently.
+   The second command will download the `tsc` command and run it automatically, because we're installing typescript locally not globally. `tsc -init` will create `tsconfig.json` for typescript configuration.
+   See [tsconfig.json](https://github.com/khoait/CourseManagementDemo/blob/master/VUS.Course.WebResources/tsconfig.json)
+
+### Install EsLint & Prettier
+
+ESLint is like a spell checker for your code. It helps to identify common errors early.
+
+Prettier is a code formatter which helps to style your code consistently.
+
+1. In Terminal, run this command to install:
+
+   ```
+   npm install --save-dev eslint @typescript-eslint/eslint-plugin @typescript-eslint/parser eslint-plugin-react eslint-config-prettier eslint-plugin-prettier prettier
+   ```
+   This will install the eslint and prettier node modules and their plugins to work with each other nicely.
+
+2. In Visual Studio Code Extension, search and install: ESLint and Prettier
+3. Open VS Code Settings `Ctrl+,` > Select Workspace tab > search for "code actions on save" > Click "Edit in settings.json"
+4. Add this settings:
+   ```
+   {
+     "editor.codeActionsOnSave": {
+      "source.fixAll": true
+     }
+   }
+   ```
+
 ## Setup Deployment Package
